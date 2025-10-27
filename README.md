@@ -1,47 +1,69 @@
+# Autopilot Group Tag Updater
 
-# Intune Backup & Restore Script
-
-This PowerShell script provides a comprehensive solution for backing up and restoring Microsoft Intune configurations. It supports both command-line and graphical user interface (WPF) modes, making it accessible for both automation and interactive use.
+Bulk add or update **Windows Autopilot Group Tags** in Microsoft Intune using PowerShell.
 
 ## Features
-- Backup Intune configuration items via Microsoft Graph API
-- Restore backed-up configurations
-- WPF UI for interactive usage
-- Console wizard fallback for non-UI environments
-- Supports multiple authentication modes: Browser, Device Code, App (Client Credentials)
-- Timestamped backup folders with retention policy
-- Verbose logging and heartbeat monitoring
+- Runs in PowerShell 5.1 and 7+
+- Auto-installs required modules (Microsoft.Graph, WindowsAutopilotIntune)
+- Ensures TLS 1.2, NuGet provider, and PowerShell Gallery trust
+- Connects to Microsoft Graph with required scopes
+- Validates CSV headers and updates Group Tags
+- Provides clear logging and transcript
 
 ## Prerequisites
-- PowerShell 7 or later
-- Microsoft.Graph PowerShell SDK
-- Appropriate permissions in Azure AD for accessing Intune resources
+- Windows PowerShell 5.1 or PowerShell 7+
+- Internet access to PowerShell Gallery
+- Microsoft Graph permissions for Intune device management
+- CSV file with headers: `Serial,GroupTag`
+
+## CSV Format
+
+Serial,GroupTag
+HE6LE7HO,Sales
+CC3UDS1B,IT
+YA03LDB7,Finance
+```
 
 ## Usage
-### Command-Line
-```powershell
-pwsh -File Intune-BackupRestore.AllInOne.v2.fixed3l_r3e4p.ps1 -Mode Backup -TenantId "<tenant-id>" -AuthMode Browser
+powershell
+# Run the script with CSV path
+.\AutopilotGroupTags.ps1 -CsvFile "C:\Staging\tags.csv"
+
+# Or let the script prompt for file
+.\AutopilotGroupTags.ps1
+
+
+### Parameters
+-CsvFile`: Full path to CSV file
+-LogPath`: Optional transcript log path
+-InstallScope`: Module install scope (AllUsers or CurrentUser)
+
+## Required Graph Scopes
+- Device.ReadWrite.All
+- DeviceManagementServiceConfig.ReadWrite.All
+- DeviceManagementManagedDevices.ReadWrite.All
+- Group.ReadWrite.All
+- GroupMember.ReadWrite.All
+
+## Troubleshooting
+- **Module install fails**: Ensure PSGallery is trusted and NuGet provider installed
+- **Proxy issues**: Configure proxy credentials using `[System.Net.WebRequest]::DefaultWebProxy.Credentials`
+- **Device not found**: Verify device exists in Autopilot and serial matches
+
+## Repository Structure
+
+.
+├─ AutopilotGroupTags.ps1
+├─ README.md
+├─ docs/
+│  └─ Autopilot_GroupTag_Update_SOP.docx
+├─ samples/
+│  └─ tags.sample.csv
+└─ LICENSE
 ```
 
-### UI Mode
-```powershell
-pwsh -File Intune-BackupRestore.AllInOne.v2.fixed3l_r3e4p.ps1 -Mode UI
-```
-
-## Parameters
-- `Mode`: UI, Backup, Restore, Wizard (default: UI)
-- `AuthMode`: Browser, DeviceCode, App (default: Browser)
-- `TenantId`: Azure AD tenant ID
-- `AppId`: Application (Client) ID for App authentication
-- `ClientSecretPlain`: Client secret for App authentication
-- `CertThumbprint`, `CertPath`, `CertPasswordPlain`: Certificate-based authentication options
-- `UseBeta`, `AutoBeta`, `AutoUpdateGraph`: Graph API profile options
-- `OutputPath`, `InputPath`: Paths for backup and restore
-- `Include`: Specific Intune collections to include
-- `RetentionCount`: Number of backups to retain
+## Contributing
+Issues and PRs welcome. Include PowerShell version and transcript snippets.
 
 ## License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Author
-Michael Molle
+MIT License
